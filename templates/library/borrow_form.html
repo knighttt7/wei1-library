@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}借出图书 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Borrow</span>
+                <h2>借出图书</h2>
+                <p class="muted">默认规则：最多借 {{ rule.max_books_per_reader }} 本，借阅 {{ rule.borrow_days }} 天，逾期每日 ¥{{ rule.daily_fine }}</p>
+            </div>
+            <a href="{% url 'library:book_detail' book.pk %}">查看图书详情</a>
+        </div>
+
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-field {% if field.name == 'notes' %}span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <div class="error-text span-2">{{ error }}</div>
+            {% endfor %}
+            <div class="button-row span-2">
+                <button class="btn btn-primary" type="submit">确认借出</button>
+                <a class="btn" href="{% url 'library:book_detail' book.pk %}">取消</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel side-panel">
+        <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">
+        <h3>{{ book.title }}</h3>
+        <p class="muted">{{ book.author }}</p>
+        <p>{{ book.ai_summary|default:book.description|truncatechars:120 }}</p>
+    </aside>
+</section>
+{% endblock %}

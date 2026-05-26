@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ reader.name }} - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel">
+        <span class="eyebrow">Reader Profile</span>
+        <h2>{{ reader.name }}</h2>
+        <p class="muted">{{ reader.reader_code }}{% if reader.department %} · {{ reader.department }}{% endif %}</p>
+        <dl class="meta-strip">
+            <div><dt>联系电话</dt><dd>{{ reader.phone|default:"未填写" }}</dd></div>
+            <div><dt>邮箱</dt><dd>{{ reader.email|default:"未填写" }}</dd></div>
+            <div><dt>借阅上限</dt><dd>{{ reader.max_borrow_limit|default:rule.max_books_per_reader }}</dd></div>
+        </dl>
+        <div class="button-row">
+            <a class="btn btn-primary" href="{% url 'library:reader_update' reader.pk %}">编辑读者</a>
+            <a class="btn" href="{% url 'library:reader_list' %}">返回列表</a>
+        </div>
+    </section>
+
+    <aside class="panel side-panel">
+        <span class="eyebrow">Active Borrow</span>
+        <h3>当前借阅</h3>
+        <div class="activity-list compact">
+            {% for record in active_records %}
+                <article class="activity-item">
+                    <div class="activity-cover">
+                        <img src="{{ record.book.cover_url }}" alt="{{ record.book.title }}">
+                    </div>
+                    <div class="activity-meta">
+                        <strong>{{ record.book.title }}</strong>
+                        <span>{{ record.due_date }}</span>
+                    </div>
+                    {% if record.is_overdue %}
+                        <span class="badge danger">¥{{ record.unpaid_fine }}</span>
+                    {% else %}
+                        <span class="badge warning">借阅中</span>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="empty-illustration small">暂无借阅中的图书</div>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Reader History</span>
+            <h2>借阅历史</h2>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>图书</th>
+                    <th>借出日期</th>
+                    <th>应还日期</th>
+                    <th>状态</th>
+                    <th>罚金</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in history_records %}
+                    <tr>
+                        <td>{{ record.book.title }}</td>
+                        <td>{{ record.borrowed_at }}</td>
+                        <td>{{ record.due_date }}</td>
+                        <td>{{ record.get_status_display }}</td>
+                        <td>¥{{ record.unpaid_fine }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">暂无借阅历史</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

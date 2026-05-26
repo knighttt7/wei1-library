@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}图书管理 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="panel collection-banner">
+    <div>
+        <span class="eyebrow">Collection Gallery</span>
+        <h2>图书管理</h2>
+        <p class="muted">支持图书分类、详情页、AI 标签与封面展示，已经不再只是一个纯 CRUD 表格。</p>
+    </div>
+    <div class="title-metric-group">
+        <div class="title-metric">
+            <strong>{{ book_total }}</strong>
+            <span>当前结果</span>
+        </div>
+        <div class="title-metric">
+            <strong>{{ available_total }}</strong>
+            <span>可借图书</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h2>全部图书</h2>
+            <div class="category-filter-row">
+                <a class="chip {% if not category_slug %}active{% endif %}" href="{% url 'library:book_list' %}">全部</a>
+                {% for category in categories %}
+                    <a class="chip {% if category_slug == category.slug %}active{% endif %}" href="{% url 'library:book_list' %}?category={{ category.slug }}">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        <a class="btn btn-primary" href="{% url 'library:book_create' %}">新增图书</a>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <input type="text" name="q" value="{{ query }}" placeholder="搜索书名、作者、ISBN、出版社、AI 标签">
+        <select name="status">
+            <option value="">全部状态</option>
+            <option value="available" {% if status == "available" %}selected{% endif %}>可借</option>
+            <option value="unavailable" {% if status == "unavailable" %}selected{% endif %}>无库存</option>
+        </select>
+        {% if category_slug %}
+            <input type="hidden" name="category" value="{{ category_slug }}">
+        {% endif %}
+        <button class="btn" type="submit">搜索</button>
+    </form>
+
+    <div class="showcase-grid">
+        {% for book in books %}
+            <article class="showcase-card">
+                <a class="showcase-cover" href="{% url 'library:book_detail' book.pk %}">
+                    <img src="{{ book.cover_url }}" alt="{{ book.title }}">
+                    <span class="showcase-tag">{{ book.category.name|default:"未分类" }}</span>
+                </a>
+                <div class="showcase-body">
+                    <div class="showcase-head">
+                        <div>
+                            <h3>{{ book.title }}</h3>
+                            <p>{{ book.author }}</p>
+                        </div>
+                        {% if book.is_available %}
+                            <span class="badge success">可借</span>
+                        {% else %}
+                            <span class="badge danger">无库存</span>
+                        {% endif %}
+                    </div>
+                    <p class="showcase-desc">{{ book.ai_summary|default:book.description|truncatechars:92 }}</p>
+                    <div class="tag-row">
+                        {% for tag in book.tag_list %}
+                            <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    <dl class="meta-strip">
+                        <div>
+                            <dt>ISBN</dt>
+                            <dd>{{ book.isbn }}</dd>
+                        </div>
+                        <div>
+                            <dt>库存</dt>
+                            <dd>{{ book.available_quantity }}/{{ book.total_quantity }}</dd>
+                        </div>
+                        <div>
+                            <dt>位置</dt>
+                            <dd>{{ book.location|default:"未设置" }}</dd>
+                        </div>
+                    </dl>
+                    <div class="action-row">
+                        <a class="text-link" href="{% url 'library:book_detail' book.pk %}">详情</a>
+                        <a class="text-link" href="{% url 'library:book_update' book.pk %}">编辑</a>
+                        <a class="text-link" href="{% url 'library:borrow_book' book.pk %}">借出</a>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-illustration">
+                <strong>没有找到图书</strong>
+                <span>可以更换搜索词，或者先新增一本图书。</span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

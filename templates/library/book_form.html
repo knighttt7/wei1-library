@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Book Editor</span>
+                <h2>{{ page_title }}</h2>
+            </div>
+            <a href="{% url 'library:book_list' %}">返回图书列表</a>
+        </div>
+
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-field {% if field.name == 'description' or field.name == 'ai_summary' %}span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <div class="error-text span-2">{{ error }}</div>
+            {% endfor %}
+            <div class="button-row span-2">
+                <button class="btn btn-primary" type="submit">保存图书</button>
+                <a class="btn" href="{% url 'library:book_list' %}">取消</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel side-panel">
+        <span class="eyebrow">AI Meta</span>
+        <h3>AI 自动生成简介与标签</h3>
+        <p class="muted">输入书名、作者和现有简介后，调用 DeepSeek 自动生成推荐摘要、标签和一句推荐语。</p>
+        <form method="post" class="form-grid single-column">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="generate_ai_meta">
+            {% for field in ai_form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary" type="submit">用 AI 生成</button>
+        </form>
+        {% if generated_meta %}
+            <div class="ai-result compact">
+                <strong>推荐短句</strong>
+                <p>{{ generated_meta.pitch }}</p>
+            </div>
+        {% endif %}
+    </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}AI 助手 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">DeepSeek Recommendation</span>
+                <h2>AI 图书推荐助手</h2>
+            </div>
+        </div>
+        <form method="post" class="form-grid single-column">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="recommend">
+            {% for field in recommendation_form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary" type="submit">生成推荐结果</button>
+        </form>
+        {% if recommendation_result %}
+            <div class="ai-result">{{ recommendation_result|linebreaks }}</div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">DeepSeek Metadata</span>
+                <h2>AI 自动生成简介与标签</h2>
+            </div>
+        </div>
+        <form method="post" class="form-grid single-column">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="meta">
+            {% for field in meta_form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary" type="submit">生成图书元数据</button>
+        </form>
+        {% if meta_result %}
+            <div class="ai-result compact">
+                <strong>推荐摘要</strong>
+                <p>{{ meta_result.summary }}</p>
+                <strong>推荐短句</strong>
+                <p>{{ meta_result.pitch }}</p>
+                <strong>标签</strong>
+                <div class="tag-row">
+                    {% for tag in meta_result.tags %}
+                        <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

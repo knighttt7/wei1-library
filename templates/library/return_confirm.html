@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}确认归还 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="panel narrow-panel">
+    <span class="eyebrow">Return Book</span>
+    <h2>确认归还</h2>
+    <p>确认将《{{ record.book.title }}》归还吗？</p>
+    <p class="muted">当前逾期天数：{{ record.overdue_days }} 天，预计罚金：¥{{ record.unpaid_fine }}</p>
+    <form method="post" class="button-row">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">确认归还</button>
+        <a class="btn" href="{% url 'library:record_list' %}">取消</a>
+    </form>
+</section>
+{% endblock %}

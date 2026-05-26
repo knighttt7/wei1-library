@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Reader Editor</span>
+            <h2>{{ page_title }}</h2>
+        </div>
+        <a href="{% url 'library:reader_list' %}">返回读者列表</a>
+    </div>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field {% if field.name == 'notes' %}span-2{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="error-text">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="button-row span-2">
+            <button class="btn btn-primary" type="submit">保存读者</button>
+            <a class="btn" href="{% url 'library:reader_list' %}">取消</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

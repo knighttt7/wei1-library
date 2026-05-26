@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel book-detail-main">
+        <div class="detail-hero">
+            <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">
+            <div class="detail-meta">
+                <span class="eyebrow">{{ book.category.name|default:"未分类" }}</span>
+                <h2>{{ book.title }}</h2>
+                <p class="detail-author">{{ book.author }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</p>
+                <div class="tag-row">
+                    {% for tag in book.tag_list %}
+                        <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                <p>{{ book.ai_summary|default:book.description }}</p>
+                <dl class="meta-strip">
+                    <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+                    <div><dt>库存</dt><dd>{{ book.available_quantity }}/{{ book.total_quantity }}</dd></div>
+                    <div><dt>馆藏位置</dt><dd>{{ book.location|default:"未设置" }}</dd></div>
+                </dl>
+                <div class="button-row">
+                    <a class="btn btn-primary" href="{% url 'library:borrow_book' book.pk %}">借出图书</a>
+                    <a class="btn" href="{% url 'library:book_update' book.pk %}">编辑信息</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <aside class="panel side-panel">
+        <span class="eyebrow">Borrow History</span>
+        <h3>最近流转</h3>
+        <div class="activity-list compact">
+            {% for record in borrow_history %}
+                <article class="activity-item">
+                    <div class="activity-meta">
+                        <strong>{{ record.borrower_display }}</strong>
+                        <span>{{ record.borrowed_at }} → {{ record.due_date }}</span>
+                    </div>
+                    {% if record.is_overdue %}
+                        <span class="badge danger">逾期</span>
+                    {% elif record.status == "borrowed" %}
+                        <span class="badge warning">借阅中</span>
+                    {% else %}
+                        <span class="badge success">已归还</span>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="empty-illustration small">暂无借阅记录</div>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Related Books</span>
+            <h2>同分类推荐</h2>
+        </div>
+    </div>
+    <div class="showcase-grid">
+        {% for related in related_books %}
+            <article class="showcase-card">
+                <a class="showcase-cover" href="{% url 'library:book_detail' related.pk %}">
+                    <img src="{{ related.cover_url }}" alt="{{ related.title }}">
+                </a>
+                <div class="showcase-body">
+                    <h3>{{ related.title }}</h3>
+                    <p>{{ related.author }}</p>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-illustration small">当前分类下暂无更多图书</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

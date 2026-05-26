@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}借阅规则 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Rule Center</span>
+                <h2>借阅规则与逾期罚金</h2>
+            </div>
+        </div>
+        <form method="post" class="form-grid single-column">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary" type="submit">保存规则</button>
+        </form>
+    </section>
+    <aside class="panel side-panel">
+        <span class="eyebrow">Rule Preview</span>
+        <h3>当前规则说明</h3>
+        <p>每位读者最多借阅 <strong>{{ rule.max_books_per_reader }}</strong> 本图书，默认借阅周期为 <strong>{{ rule.borrow_days }}</strong> 天。</p>
+        <p>若逾期未还，系统会按 <strong>¥{{ rule.daily_fine }}/天</strong> 自动计算罚金，并在借阅记录页和读者详情页展示。</p>
+    </aside>
+</section>
+{% endblock %}

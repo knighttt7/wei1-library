@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}图书馆管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="ambient ambient-left"></div>
+    <div class="ambient ambient-right"></div>
+
+    <header class="site-header">
+        <div class="container header-shell">
+            <a class="brand-wrap" href="{% url 'library:dashboard' %}">
+                <div class="brand-mark">LIB</div>
+                <div>
+                    <h1 class="brand">图书馆管理系统</h1>
+                    <p class="subtitle">读者、馆藏、借阅规则与 AI 助手一体化后台</p>
+                </div>
+            </a>
+            <nav class="nav">
+                <a href="{% url 'library:dashboard' %}">首页</a>
+                <a href="{% url 'library:book_list' %}">图书</a>
+                <a href="{% url 'library:reader_list' %}">读者</a>
+                <a href="{% url 'library:record_list' %}">借阅</a>
+                <a href="{% url 'library:rule_manage' %}">规则</a>
+                <a href="{% url 'library:ai_assistant' %}">AI 助手</a>
+                <a href="/admin/">后台</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% if messages %}
+            <div class="message-stack">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Library OS</span>
+            <span>适合在 PyCharm 中继续扩展的 Django 图书馆管理系统</span>
+        </div>
+    </footer>
+</body>
+</html>

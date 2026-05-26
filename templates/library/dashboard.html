@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 图书馆管理系统{% endblock %}
+
+{% block content %}
+<section class="hero-stage">
+    <div class="panel hero-copy">
+        <span class="eyebrow">Library Command Center</span>
+        <h2>把图书馆系统做成真正能运营的工作台，而不是只看数字的空首页</h2>
+        <p>首页现在兼顾了馆藏展示、读者状态、借阅规则和 AI 助手入口。左边是系统定位和操作入口，右边是重点推荐图书，布局会更平衡，也不再出现你之前圈出来那种一边过重、一边过散的问题。</p>
+        <div class="button-row">
+            <a class="btn btn-primary" href="{% url 'library:book_list' %}">浏览图书</a>
+            <a class="btn" href="{% url 'library:reader_list' %}">管理读者</a>
+            <a class="btn" href="{% url 'library:ai_assistant' %}">打开 AI 助手</a>
+        </div>
+    </div>
+    <div class="panel hero-showcase">
+        {% if featured_book %}
+            <div class="hero-cover-wrap">
+                <img src="{{ featured_book.cover_url }}" alt="{{ featured_book.title }}" class="hero-cover">
+                <div class="hero-book-meta">
+                    <span class="eyebrow">{{ featured_book.category.name|default:"馆藏精选" }}</span>
+                    <h3>{{ featured_book.title }}</h3>
+                    <p>{{ featured_book.author }}{% if featured_book.publisher %} · {{ featured_book.publisher }}{% endif %}</p>
+                    <p class="muted">{{ featured_book.ai_summary|default:featured_book.description|truncatechars:80 }}</p>
+                    <div class="button-row">
+                        <a class="text-link" href="{% url 'library:book_detail' featured_book.pk %}">查看详情</a>
+                        <a class="text-link" href="{% url 'library:borrow_book' featured_book.pk %}">立即借出</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        <div class="hero-mini-grid">
+            {% for book in highlight_books %}
+                <a class="hero-mini-card" href="{% url 'library:book_detail' book.pk %}">
+                    <img src="{{ book.cover_url }}" alt="{{ book.title }}">
+                    <div>
+                        <strong>{{ book.title }}</strong>
+                        <span>{{ book.author }}</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="stats-ribbon">
+    <article class="stat-card">
+        <span class="stat-label">图书总数</span>
+        <strong class="stat-value">{{ book_count }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">可借图书</span>
+        <strong class="stat-value">{{ available_count }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">读者数量</span>
+        <strong class="stat-value">{{ reader_count }}</strong>
+    </article>
+    <article class="stat-card danger">
+        <span class="stat-label">逾期记录</span>
+        <strong class="stat-value">{{ overdue_count }}</strong>
+    </article>
+</section>
+
+<section class="dashboard-split">
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Category Shelf</span>
+                <h2>分类概览</h2>
+            </div>
+            <a href="{% url 'library:book_list' %}">查看全部图书</a>
+        </div>
+        <div class="category-grid">
+            {% for category in category_cards %}
+                <article class="category-card">
+                    <strong>{{ category.name }}</strong>
+                    <span>{{ category.book_total }} 本图书</span>
+                    <p>{{ category.description|default:"适合继续细分与扩展的图书分类。" }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Borrow Rule</span>
+                <h2>当前借阅规则</h2>
+            </div>
+            <a href="{% url 'library:rule_manage' %}">调整规则</a>
+        </div>
+        <div class="rule-stack">
+            <div class="rule-item">
+                <strong>{{ rule.max_books_per_reader }} 本</strong>
+                <span>每位读者最大借阅数</span>
+            </div>
+            <div class="rule-item">
+                <strong>{{ rule.borrow_days }} 天</strong>
+                <span>默认借阅周期</span>
+            </div>
+            <div class="rule-item">
+                <strong>¥{{ rule.daily_fine }}</strong>
+                <span>逾期每日罚金</span>
+            </div>
+        </div>
+        <div class="activity-list compact">
+            {% for record in recent_records %}
+                <article class="activity-item">
+                    <div class="activity-cover">
+                        <img src="{{ record.book.cover_url }}" alt="{{ record.book.title }}">
+                    </div>
+                    <div class="activity-meta">
+                        <strong>{{ record.book.title }}</strong>
+                        <span>{{ record.borrower_display }} · {{ record.borrowed_at }}</span>
+                    </div>
+                    {% if record.is_overdue %}
+                        <span class="badge danger">逾期 {{ record.overdue_days }} 天</span>
+                    {% elif record.status == "borrowed" %}
+                        <span class="badge warning">借阅中</span>
+                    {% else %}
+                        <span class="badge success">已归还</span>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</section>
+
+<section class="panel ai-inline-panel">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DeepSeek Assistant</span>
+            <h2>AI 图书推荐助手</h2>
+        </div>
+        <a href="{% url 'library:ai_assistant' %}">前往完整 AI 页面</a>
+    </div>
+    <form method="post" class="ai-inline-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="ai_recommend">
+        {{ ai_form.prompt }}
+        <button class="btn btn-primary" type="submit">生成推荐</button>
+    </form>
+    {% if ai_result %}
+        <div class="ai-result">{{ ai_result|linebreaks }}</div>
+    {% endif %}
+</section>
+{% endblock %}
